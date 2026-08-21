@@ -1,39 +1,36 @@
-local lspconfig = require("lspconfig")
-
 local capabilities = vim.lsp.protocol.make_client_capabilities()
 capabilities = vim.tbl_deep_extend("force", capabilities, require("cmp_nvim_lsp").default_capabilities())
 
-require("rust-tools").setup({
-  server = {
-    flags = {
-      debounce_text_changes = 150,
-    },
-    settings = {
-      ["rust-analyzer"] = {
-        cargo = {
-          allFeatures = true,
-          tests = true,
-        },
-        completion = {
-          postfix = {
-            enable = false,
-          },
-        },
-        server = {
-          extraEnv = {},
-        },
-        check = {
-          allTargets = true
-        }
-      },
-    },
-    capabilities = capabilities,
-  },
+vim.lsp.config("*", {
+  capabilities = capabilities,
 })
 
-lspconfig.vimls.setup({})
+vim.lsp.config("rust_analyzer", {
+  settings = {
+    ["rust-analyzer"] = {
+      cargo = {
+        allFeatures = true,
+        tests = true,
+      },
+      completion = {
+        postfix = {
+          enable = false,
+        },
+      },
+      server = {
+        extraEnv = {},
+      },
+      check = {
+        allTargets = true,
+      },
+    },
+  },
+})
+vim.lsp.enable("rust_analyzer")
 
-lspconfig.pylsp.setup({
+vim.lsp.enable("vimls")
+
+vim.lsp.config("pylsp", {
   settings = {
     pylsp = {
       plugins = {
@@ -70,16 +67,17 @@ lspconfig.pylsp.setup({
     },
   },
 })
+vim.lsp.enable("pylsp")
 
-lspconfig.elixirls.setup({})
+vim.lsp.enable("elixirls")
 
-lspconfig.eslint.setup({})
+vim.lsp.enable("eslint")
 
-lspconfig.ts_ls.setup({})
+vim.lsp.enable("ts_ls")
 
-lspconfig.terraformls.setup({})
+vim.lsp.enable("terraformls")
 
-lspconfig.lua_ls.setup({
+vim.lsp.config("lua_ls", {
   settings = {
     Lua = {
       runtime = {
@@ -95,24 +93,12 @@ lspconfig.lua_ls.setup({
     },
   },
 })
+vim.lsp.enable("lua_ls")
 
--- lspconfig.solc.setup({
---   root_dir = lspconfig.util.root_pattern("hardhat.config.*", ".git"),
--- })
+vim.lsp.enable("solidity_ls_nomicfoundation")
 
--- lspconfig.solidity.setup({
---   capabilities = capabilities,
---   -- settings = {
---   --   -- example of global remapping
---   --   solidity = { includePath = '', remapping = { ["@OpenZeppelin/"] = 'OpenZeppelin/openzeppelin-contracts@4.6.0/' } }
---   -- },
--- })
-
--- require 'lspconfig'.solidity_ls.setup {}
-
-lspconfig.solidity_ls_nomicfoundation.setup {}
-
-lspconfig.emmet_language_server.setup({
+vim.lsp.config.emmet_language_server = {
+  cmd = { "emmet-language-server", "--stdio" },
   filetypes = {
     "css",
     "eruby",
@@ -125,8 +111,7 @@ lspconfig.emmet_language_server.setup({
     "pug",
     "typescriptreact",
   },
-  -- Read more about this options in the [vscode docs](https://code.visualstudio.com/docs/editor/emmet#_emmet-configuration).
-  -- **Note:** only the options listed in the table are supported.
+  root_markers = { ".git" },
   init_options = {
     --- @type string[]
     excludeLanguages = {},
@@ -145,11 +130,12 @@ lspconfig.emmet_language_server.setup({
     --- @type table<string, string> [Emmet Docs](https://docs.emmet.io/customization/snippets/#variables)
     variables = {},
   },
-})
+}
+vim.lsp.enable("emmet_language_server")
 
-lspconfig.jdtls.setup {}
+vim.lsp.enable("jdtls")
 
-lspconfig.gopls.setup({
+vim.lsp.config("gopls", {
   settings = {
     gopls = {
       analyses = {
@@ -160,13 +146,10 @@ lspconfig.gopls.setup({
     },
   },
 })
+vim.lsp.enable("gopls")
 
-lspconfig.bashls.setup {}
+vim.lsp.enable("bashls")
 
-lspconfig["circom-lsp"].setup{}
+vim.lsp.enable("circom-lsp")
 
--- lspconfig.groovyls.setup{
---     cmd = { "java", "-jar", "$HOME/Source/nvim/groovy-language-server/build/libs/groovy-language-server-all.jar" },
--- }
-
-lspconfig.clangd.setup {}
+vim.lsp.enable("clangd")

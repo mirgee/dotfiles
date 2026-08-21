@@ -4,7 +4,7 @@ return {
     { "ray-x/lsp_signature.nvim" },
   },
   config = function()
-    vim.lsp.handlers["textDocument/publishDiagnostics"] = vim.lsp.with(vim.lsp.diagnostic.on_publish_diagnostics, {
+    vim.diagnostic.config({
       virtual_text = true,
       signs = true,
       update_in_insert = true,
@@ -35,6 +35,10 @@ return {
         map("<space>f", vim.lsp.buf.format, "Format")
 
         local client = vim.lsp.get_client_by_id(event.data.client_id)
+        if client and client.name == "rust_analyzer" then
+          vim.lsp.inlay_hint.enable(true, { bufnr = event.buf })
+        end
+
         if client and client.server_capabilities.documentHighlightProvider then
           vim.api.nvim_create_autocmd({ "CursorHold", "CursorHoldI" }, {
             buffer = event.buf,
