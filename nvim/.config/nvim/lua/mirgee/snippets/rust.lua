@@ -8,16 +8,29 @@ local t = ls.text_node
 local c = ls.choice_node
 local f = ls.function_node
 
-local ts_utils = require("nvim-treesitter.ts_utils")
-local ts_locals = require("nvim-treesitter.locals")
+local function get_node_at_cursor()
+  local ok, node = pcall(vim.treesitter.get_node)
+  if ok then
+    return node
+  end
+end
+
+local function get_scope_tree(node)
+  local scope = {}
+  while node do
+    table.insert(scope, node)
+    node = node:parent()
+  end
+  return scope
+end
 
 local function get_enclosing_function_nodes()
-  local cursor_node = ts_utils.get_node_at_cursor()
+  local cursor_node = get_node_at_cursor()
   if not cursor_node then
     return {}
   end
   local nodes = {}
-  local scope = ts_locals.get_scope_tree(cursor_node, 0)
+  local scope = get_scope_tree(cursor_node)
   for _, node in ipairs(scope) do
     if node:type() == "function_item" then
       table.insert(nodes, node)
